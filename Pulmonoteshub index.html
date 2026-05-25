@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PULMO NOTES HUB</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #09090f;
+    --surface: #111118;
+    --border: rgba(255,255,255,0.07);
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --accent: #c9a96e;
+
+    --tb:      #ef5350;
+    --basics:  #42a5f5;
+    --copd:    #ffca28;
+    --asthma:  #66bb6a;
+    --ild:     #ab47bc;
+    --infect:  #ff7043;
+    --misc:    #26c6da;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Background ── */
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+  }
+  .bg-glow {
+    position: fixed; z-index: 0; pointer-events: none;
+    border-radius: 50%; filter: blur(120px); opacity: 0.12;
+  }
+  .glow-1 { width: 600px; height: 600px; top: -200px; left: -200px; background: #42a5f5; }
+  .glow-2 { width: 500px; height: 500px; bottom: -100px; right: -100px; background: #ab47bc; }
+
+  /* ── Layout ── */
+  .wrapper {
+    position: relative; z-index: 1;
+    max-width: 1100px; margin: 0 auto; padding: 0 24px 80px;
+  }
+
+  /* ── Header ── */
+  header {
+    text-align: center;
+    padding: 80px 0 60px;
+    position: relative;
+  }
+  .lungs-icon {
+    font-size: 52px; display: block; margin-bottom: 16px;
+    animation: pulse 3s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.06); opacity: 0.85; }
+  }
+  .hub-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 4px;
+    color: var(--accent); text-transform: uppercase;
+    margin-bottom: 12px; display: block;
+  }
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(38px, 6vw, 68px);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, #ffffff 0%, var(--accent) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+  .subtitle {
+    font-size: 15px; color: var(--muted); max-width: 480px; margin: 0 auto;
+    font-weight: 300;
+  }
+  .divider {
+    width: 60px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    margin: 28px auto;
+  }
+
+  /* ── Section title ── */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 3px;
+    color: var(--muted); text-transform: uppercase;
+    margin-bottom: 20px; padding-left: 2px;
+  }
+
+  /* ── Repo Grid ── */
+  .repos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+
+  .repo-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    text-decoration: none;
+    color: inherit;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    display: block;
+  }
+  .repo-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--c);
+    opacity: 0.8;
+  }
+  .repo-card::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at top left, var(--c), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+  .repo-card:hover { transform: translateY(-4px); border-color: var(--c); box-shadow: 0 20px 60px -10px rgba(0,0,0,0.5); }
+  .repo-card:hover::after { opacity: 0.05; }
+
+  .card-emoji { font-size: 28px; margin-bottom: 14px; display: block; }
+  .card-repo-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 2px;
+    color: var(--c); text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-weight: 700;
+    color: #fff; margin-bottom: 8px; line-height: 1.2;
+  }
+  .card-desc { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 16px; }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    font-size: 10px; font-family: 'DM Mono', monospace;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 4px; padding: 2px 8px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .card-arrow {
+    position: absolute; top: 28px; right: 28px;
+    font-size: 18px; color: var(--muted);
+    transition: transform 0.25s ease, color 0.25s ease;
+  }
+  .repo-card:hover .card-arrow { transform: translate(3px, -3px); color: var(--c); }
+
+  /* existing badge */
+  .badge-existing {
+    position: absolute; bottom: 28px; right: 28px;
+    font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 4px; padding: 3px 8px; color: var(--muted);
+  }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center; padding-top: 40px;
+    border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+  footer span { color: var(--accent); }
+
+  /* ── Animations ── */
+  .fade-up {
+    opacity: 0; transform: translateY(24px);
+    animation: fadeUp 0.6s ease forwards;
+  }
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.3s; }
+  .delay-4 { animation-delay: 0.4s; }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow glow-1"></div>
+<div class="bg-glow glow-2"></div>
+
+<div class="wrapper">
+
+  <header class="fade-up">
+    <span class="lungs-icon">🫁</span>
+    <span class="hub-label">Pulmonary Medicine Notes</span>
+    <h1>PULMO NOTES<br>HUB</h1>
+    <div class="divider"></div>
+    <p class="subtitle">A personal clinical reference for pulmonary medicine — examination, practice, and research.</p>
+  </header>
+
+  <div class="fade-up delay-1">
+    <p class="section-label">Repositories</p>
+  </div>
+
+  <div class="repos-grid fade-up delay-2">
+
+    <!-- TB NOTES (existing) -->
+    <a href="https://Nandapulmonotes.github.io/tbnotes/" class="repo-card" style="--c: var(--tb);">
+      <span class="card-emoji">🦠</span>
+      <div class="card-repo-name">tbnotes</div>
+      <div class="card-title">TB Notes</div>
+      <div class="card-desc">Tuberculosis, NTEP guidelines, DR-TB, HIV-TB coinfection, IRIS, TPT regimens.</div>
+      <div class="card-tags">
+        <span class="tag">DS-TB</span>
+        <span class="tag">DR-TB</span>
+        <span class="tag">HIV-TB</span>
+        <span class="tag">NTEP</span>
+        <span class="tag">TPT</span>
+      </div>
+      <span class="card-arrow">↗</span>
+      <span class="badge-existing">Active</span>
+    </a>
+
+    <!-- PULMO BASICS -->
+    <a href="https://Nandapulmonotes.github.io/pulmo-basics/" class="repo-card" style="--c: var(--basics);">
+      <span class="card-emoji">🔬</span>
+      <div class="card-repo-name">pulmo-basics</div>
+      <div class="card-title">Pulmo Basics</div>
+      <div class="card-desc">Anatomy, physiology, pharmacology — the foundation of respiratory medicine.</div>
+      <div class="card-tags">
+        <span class="tag">Anatomy</span>
+        <span class="tag">Physiology</span>
+        <span class="tag">Pharmacology</span>
+        <span class="tag">Spirometry</span>
+      </div>
+      <span class="card-arrow">↗</span>
+    </a>
+
+    <!-- COPD GOLD -->
+    <a href="https://Nandapulmonotes.github.io/copd-gold/" class="repo-card" style="--c: var(--copd);">
+      <span class="card-emoji">🌬️</span>
+      <div class="card-repo-name">copd-gold</div>
+      <div class="card-title">COPD · GOLD</div>
+      <div class="card-desc">GOLD 2026 classification, management, exacerbations, phenotypes, and LTOT.</div>
+      <div class="card-tags">
+        <span class="tag">GOLD 2026</span>
+        <span class="tag">AECOPD</span>
+        <span class="tag">Phenotypes</span>
+        <span class="tag">LTOT</span>
+      </div>
+      <span class="card-arrow">↗</span>
+    </a>
+
+    <!-- ASTHMA GINA -->
+    <a href="https://Nandapulmonotes.github.io/asthma-gina/" class="repo-card" style="--c: var(--asthma);">
+      <span class="card-emoji">💨</span>
+      <div class="card-repo-name">asthma-gina</div>
+      <div class="card-title">Asthma · GINA</div>
+      <div class="card-desc">GINA 2025 guidelines, severe asthma, biologics, phenotypes, and special populations.</div>
+      <div class="card-tags">
+        <span class="tag">GINA 2025</span>
+        <span class="tag">Severe Asthma</span>
+        <span class="tag">Biologics</span>
+        <span class="tag">ACO</span>
+      </div>
+      <span class="card-arrow">↗</span>
+    </a>
+
+    <!-- ILD NOTES -->
+    <a href="https://Nandapulmonotes.github.io/ild-notes/" class="repo-card" style="--c: var(--ild);">
+      <span class="card-emoji">🕸️</span>
+      <div class="card-repo-name">ild-notes</div>
+      <div class="card-title">ILD Notes</div>
+      <div class="card-desc">Interstitial lung diseases — IPF, HP, CTD-ILD, sarcoidosis, antifibrotics, HRCT.</div>
+      <div class="card-tags">
+        <span class="tag">IPF/UIP</span>
+        <span class="tag">HP</span>
+        <span class="tag">CTD-ILD</span>
+        <span class="tag">Sarcoidosis</span>
+        <span class="tag">HRCT</span>
+      </div>
+      <span class="card-arrow">↗</span>
+    </a>
+
+    <!-- PULMO INFECTIONS -->
+    <a href="https://Nandapulmonotes.github.io/pulmo-infect/" class="repo-card" style="--c: var(--infect);">
+      <span class="card-emoji">🧫</span>
+      <div class="card-repo-name">pulmo-infect</div>
+      <div class="card-title">Pulmo Infections</div>
+      <div class="card-desc">Non-TB pulmonary infections — CAP, HAP, lung abscess, NTM, fungal, viral, PCP.</div>
+      <div class="card-tags">
+        <span class="tag">CAP</span>
+        <span class="tag">HAP/VAP</span>
+        <span class="tag">NTM</span>
+        <span class="tag">Fungal</span>
+        <span class="tag">PCP</span>
+      </div>
+      <span class="card-arrow">↗</span>
+    </a>
+
+    <!-- PULMO MISC -->
+    <a href="https://Nandapulmonotes.github.io/pulmo-misc/" class="repo-card" style="--c: var(--misc);">
+      <span class="card-emoji">🫀</span>
+      <div class="card-repo-name">pulmo-misc</div>
+      <div class="card-title">Pulmo Disorders</div>
+      <div class="card-desc">Non-infectious conditions — PE, PH, pleural disease, malignancy, OSA, occupational.</div>
+      <div class="card-tags">
+        <span class="tag">PE/PH</span>
+        <span class="tag">Pleural</span>
+        <span class="tag">Malignancy</span>
+        <span class="tag">OSA</span>
+        <span class="tag">Occupational</span>
+      </div>
+      <span class="card-arrow">↗</span>
+    </a>
+
+  </div><!-- /repos-grid -->
+
+  <footer class="fade-up delay-3">
+    <p>PULMO NOTES HUB &nbsp;·&nbsp; <span>Personal Clinical Reference</span> &nbsp;·&nbsp; Pulmonary Medicine</p>
+    <p style="margin-top:8px;">Replace <span>Nandapulmonotes</span> with your GitHub username in all links.</p>
+  </footer>
+
+</div><!-- /wrapper -->
+</body>
+</html>
